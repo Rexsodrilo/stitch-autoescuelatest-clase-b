@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stitch AutoEscuela - Licencia Clase B Chile</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Quicksand', sans-serif;
+      background-color: #E0F2FE;
+    }
+    h1, h2, .brand-font {
+      font-family: 'Fredoka One', cursive;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center p-4">
+
+  <header class="w-full max-w-md bg-blue-600 text-white p-4 rounded-t-2xl shadow-lg flex items-center justify-between">
+    <div class="flex items-center space-x-2">
+      <span class="text-3xl">🌺</span>
+      <div>
+        <h1 class="text-xl tracking-wide">Stitch Driving Academy</h1>
+        <p class="text-xs text-blue-200">Examen Clase B Chile (CONASET)</p>
+      </div>
+    </div>
+    <span class="text-2xl">🛸</span>
+  </header>
+
+  <main class="w-full max-w-md bg-white p-6 rounded-b-2xl shadow-xl border-b-8 border-blue-500">
+    
+    <div id="start-screen" class="text-center py-6">
+      <div class="w-24 h-24 mx-auto mb-4 bg-blue-100 rounded-full flex items-center justify-center text-5xl">
+        🐾
+      </div>
+      <h2 class="text-2xl text-blue-900 mb-2">¡Aloha, Conductor!</h2>
+      <p class="text-gray-600 mb-6 text-sm">
+        Ayuda a Stitch (Experimento 626) a aprender el libro de tránsito de Chile [cite: 1] y obtener su Licencia Clase B sin destrozar la nave.
+      </p>
+      <button onclick="startQuiz()" class="w-full bg-rose-500 hover:bg-rose-600 text-white font-bold py-3 px-6 rounded-xl shadow-md transition transform active:scale-95 text-lg">
+        ¡Iniciar Test Ohana! 🚗✨
+      </button>
+    </div>
+
+    <div id="quiz-screen" class="hidden">
+      <div class="flex justify-between items-center mb-4 text-sm font-bold text-blue-800">
+        <span id="question-number">Pregunta 1 de 5</span>
+        <span id="score-badge" class="bg-blue-100 text-blue-800 py-1 px-3 rounded-full">Puntos: 0</span>
+      </div>
+
+      <div class="w-full bg-gray-200 h-3 rounded-full mb-6 overflow-hidden">
+        <div id="progress-bar" class="bg-rose-500 h-full w-0 transition-all duration-300"></div>
+      </div>
+
+      <h3 id="question-text" class="text-lg font-bold text-gray-800 mb-4">
+        Cargando pregunta...
+      </h3>
+
+      <div id="options-container" class="space-y-3 mb-6">
+        </div>
+
+      <div id="feedback" class="hidden p-4 rounded-xl mb-4 text-sm font-semibold"></div>
+
+      <button id="next-btn" onclick="nextQuestion()" class="hidden w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl shadow-md transition">
+        Siguiente Pregunta ➔
+      </button>
+    </div>
+
+    <div id="result-screen" class="hidden text-center py-6">
+      <div id="result-icon" class="text-6xl mb-4">🌺</div>
+      <h2 id="result-title" class="text-2xl font-bold text-gray-800 mb-2">Resultados</h2>
+      <p id="result-desc" class="text-gray-600 mb-6"></p>
+      <div id="result-score" class="text-3xl font-bold text-blue-600 mb-6"></div>
+
+      <button onclick="startQuiz()" class="w-full bg-rose-500 hover:bg-rose-600 text-white font-bold py-3 px-6 rounded-xl shadow-md transition">
+        Reintentar Test 🔄
+      </button>
+    </div>
+
+  </main>
+
+  <footer class="mt-6 text-center text-xs text-blue-800">
+    Basado en el Libro para la Conducción en Chile Clase B (CONASET 2024)[cite: 1].
+  </footer>
+
+  <script>
+    // Banco de Preguntas basado en la normativa oficial chilena CONASET Clase B
+    const questions = [
+      {
+        question: "¿Cuál es la distancia mínima que debes dejar al adelantar a un ciclista?",
+        options: ["0.5 metros", "1.0 metro", "1.5 metros", "2.0 metros"],
+        correct: 2,
+        weight: 1,
+        explanation: "¡Correcto! La normativa chilena exige dejar al menos 1,5 metros de distancia lateral al sobrepasar o adelantar a un ciclista[cite: 196]."
+      },
+      {
+        question: "En zonas urbanas, ¿cuál es el límite de velocidad máxima permitido para vehículos particulares (salvo señalización contraria)?",
+        options: ["60 km/h", "50 km/h", "40 km/h", "70 km/h"],
+        correct: 1,
+        weight: 1,
+        explanation: "¡Muy bien! El límite de velocidad en zona urbana en Chile es de 50 km/h[cite: 575]."
+      },
+      {
+        question: "CRÍTICA: ¿Qué efecto produce la ingesta de alcohol al conducir?",
+        options: [
+          "Aumenta el tiempo de reacción y disminuye la capacidad de juzgar riesgos[cite: 163, 182].",
+          "Mejora la visión nocturna.",
+          "Disminuye el tiempo de reacción permitiendo frenar más rápido.",
+          "No afecta si se conduce despacio."
+        ],
+        correct: 0,
+        weight: 2, // Pregunta con doble puntuación según examen CONASET
+        explanation: "¡Atención! El alcohol aumenta el tiempo de reacción y reduce la percepción del peligro[cite: 163, 182]. Es causa de graves siniestros[cite: 583]."
+      },
+      {
+        question: "En un cruce no regulado sin señalización, ¿quién tiene la preferencia de paso?",
+        options: [
+          "El vehículo de mayor tamaño.",
+          "El vehículo que se aproxima por la derecha.",
+          "El vehículo que va a mayor velocidad.",
+          "El vehículo que se aproxima por la izquierda."
+        ],
+        correct: 1,
+        weight: 1,
+        explanation: "¡Excelente! En un cruce no regulado, la preferencia la tiene siempre el vehículo que viene por la derecha."
+      },
+      {
+        question: "CRÍTICA: ¿Hasta qué edad los niños deben viajar obligatoriamente en el asiento trasero utilizando Sistema de Retención Infantil (silla)?",
+        options: [
+          "Hasta los 4 años.",
+          "Hasta cumplir los 9 años (o estatura de 135 cm y 33 kg).",
+          "Hasta los 12 años.",
+          "No es obligatorio en trayectos cortos."
+        ],
+        correct: 1,
+        weight: 2,
+        explanation: "¡Correcto! Es obligatorio retener a los niños en sistemas de seguridad (silla) hasta cumplir 9 años."
+      }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+    let maxScore = 0;
+
+    // Calcular puntaje máximo posible
+    questions.forEach(q => maxScore += q.weight);
+
+    function startQuiz() {
+      currentQuestion = 0;
+      score = 0;
+      document.getElementById('start-screen').classList.add('hidden');
+      document.getElementById('result-screen').classList.add('hidden');
+      document.getElementById('quiz-screen').classList.remove('hidden');
+      showQuestion();
+    }
+
+    function showQuestion() {
+      const q = questions[currentQuestion];
+      document.getElementById('question-number').innerText = `Pregunta ${currentQuestion + 1} de ${questions.length}`;
+      document.getElementById('score-badge').innerText = `Puntos: ${score}`;
+      document.getElementById('question-text').innerText = q.question;
+      
+      const progressPercent = ((currentQuestion) / questions.length) * 100;
+      document.getElementById('progress-bar').style.width = `${progressPercent}%`;
+
+      const optionsContainer = document.getElementById('options-container');
+      optionsContainer.innerHTML = '';
+      document.getElementById('feedback').classList.add('hidden');
+      document.getElementById('next-btn').classList.add('hidden');
+
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = "w-full text-left p-3 rounded-xl border-2 border-blue-200 hover:border-blue-500 hover:bg-blue-50 transition flex items-center justify-between font-medium text-gray-700";
+        btn.innerText = opt;
+        btn.onclick = () => selectOption(idx);
+        optionsContainer.appendChild(btn);
+      });
+    }
+
+    function selectOption(index) {
+      const q = questions[currentQuestion];
+      const buttons = document.getElementById('options-container').children;
+      const feedback = document.getElementById('feedback');
+
+      // Deshabilitar todos los botones tras responder
+      for (let btn of buttons) {
+        btn.disabled = true;
+        btn.classList.remove('hover:border-blue-500', 'hover:bg-blue-50');
+      }
+
+      if (index === q.correct) {
+        buttons[index].classList.add('bg-green-100', 'border-green-500', 'text-green-800');
+        score += q.weight;
+        feedback.className = "p-4 rounded-xl mb-4 text-sm font-semibold bg-green-100 text-green-800 border border-green-300";
+        feedback.innerHTML = `<strong>💙 Stitch dice:</strong> ¡Muy bien! ${q.explanation}`;
+      } else {
+        buttons[index].classList.add('bg-red-100', 'border-red-500', 'text-red-800');
+        buttons[q.correct].classList.add('bg-green-100', 'border-green-500', 'text-green-800');
+        feedback.className = "p-4 rounded-xl mb-4 text-sm font-semibold bg-red-100 text-red-800 border border-red-300";
+        feedback.innerHTML = `<strong>💥 Stitch dice:</strong> ¡Nani! Esa no era. ${q.explanation}`;
+      }
+
+      document.getElementById('score-badge').innerText = `Puntos: ${score}`;
+      feedback.classList.remove('hidden');
+      document.getElementById('next-btn').classList.remove('hidden');
+    }
+
+    function nextQuestion() {
+      currentQuestion++;
+      if (currentQuestion < questions.length) {
+        showQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    function showResults() {
+      document.getElementById('quiz-screen').classList.add('hidden');
+      document.getElementById('result-screen').classList.remove('hidden');
+
+      const title = document.getElementById('result-title');
+      const desc = document.getElementById('result-desc');
+      const icon = document.getElementById('result-icon');
+      const scoreDisplay = document.getElementById('result-score');
+
+      // Porcentaje de aprobación (Examen real de Chile exige cerca del 85%)
+      const percentage = (score / maxScore) * 100;
+
+      scoreDisplay.innerText = `${score} / ${maxScore} Puntos`;
+
+      if (percentage >= 80) {
+        icon.innerText = "🚀🎉";
+        title.innerText = "¡Licencia Aprobada!";
+        desc.innerText = " Stitch y tú están listos para conducir por todo Chile sin romper nada. ¡Ohana significa aprender juntos!";
+      } else {
+        icon.innerText = "🛸💥";
+        title.innerText = "Reprobado (Experimento 626)";
+        desc.innerText = "Necesitas repasar más el Libro de Conducción de CONASET [cite: 1] antes de volver a tomar el volante.";
+      }
+    }
+  </script>
+</body>
+</html>
